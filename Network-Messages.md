@@ -23,10 +23,14 @@ CreateGame is the message type sent when the player creates a game from the Host
 ***
 
 ### ShowGames
-ShowGames is the message type sent to request the Join Game page (aka the lobby).
+ShowGames is the message type sent to request the Join Game page (aka the lobby). At this time, the player's name and icon are also sent to the server.
 
-`{“Action”: “ShowGames”}`
-
+```
+{
+  "Action": "ShowGames",
+  "Data": {"Name": "Abc", "Icon": "Abc"}
+}
+```
 ***
 
 ### ShowGameInfo
