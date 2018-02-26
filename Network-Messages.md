@@ -215,7 +215,7 @@ Sent to each player once a game has "started" (as in, all players are present bu
     “PlayerList”: [{“Name”: “Abc”, “Team”: “Red”/”Blue”}, {“Name”: “Abc”, “Team”: “Red”/”Blue”}],
     “RedBase”: {“Location”: {“X”: 1.23, “Y”: 12.3}, “Radius”: 1.23},
     “BlueBase”: {“Location”: {“X”: 1.23, “Y”: 12.3}, “Radius”: 1.23},
-    “Objectives”: [{“Location”: {“X”: 1.23, “Y”: 12.3}, “Radius”: 1.23, "ID": 1}, …],
+    “Objectives”: [{“Location”: {“X”: 1.23, “Y”: 12.3}, “Radius”: 1.23, "ID": "Abc"}, …],
     "Pickups": {"Location": {"X": 1.23, "Y": 12.3}, "Type": "Health"/"Armor"/"WeaponName", "Amount": 123}
     “StartTime”: "2017-02-14 17:24:26"
   }
@@ -234,7 +234,7 @@ Sent to all players every tick to update game state.
     "Objectives": [
       {
         "Location": {“X”: 1.23, “Y”: 12.3}
-        "ID": 1,
+        "ID": "Abc",
         "Occupying": [“Abc”, “Def”],
         "BelongsTo": “Red”/”Blue”/”Neutral”,
         "Progress": 75  //Ticks upwards when occupied by opposite team, flips BelongsTo when it’s 100
