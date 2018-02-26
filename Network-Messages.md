@@ -1,8 +1,64 @@
 Below is documentation for all messages exchanged between the client and the server.
+## Most recent changelog (a.k.a. todo list):
+See message entries for full message examples, if not specified here.
+
+### RegisterPlayer added
+Sent after player chooses name/icon on opening screen and presses the "Yep, that's me" button.
+```
+{"Action": "RegisterPlayer", "Data": {"Name": "Abc", "Icon": "Xyz"}}
+```
+
+### ShowGames modified
+"Data" field removed. Player info will be sent at opening screen.
+
+### CreateGame modified
+"Host" removed.
+Added "CapturePoints": [Number] for MultiCapture implementation.
+If game type is "Payload", don't show PointLimit to players; it's an unneeded field for that gamemode.
+
+### JoinGame modified
+Added "Password" field.
+
+### LeaveGame (Client -> Server) added
+Sent to the server when the user leaves a game.
+
+`{"Action": "LeaveGame"}`
+
+### LeaveGame (Server -> Client) added
+Sent to the client if the host leaves a game, indicating that the client must leave as well.
+
+`{"Type": "LeaveGame"}`
+
+### GameStartInfo modified
+Objectives each have a new "ID" field [String], which is a new field in Data.
+Added "Pickups" field.
+
+### GameUpdate modified
+The "ID" field has been added to objectives, to aid differentiating them.
+
+### AcquireWeapon added
+Sent to client upon client picking up a weapon.
+
+`{"Type": "AcquireWeapon", "Data": "WeaponName"}`
+
+### PickupUpdate added
+Sent to all clients upon a pickup updating status.
+
+`{"Type": "PickupUpdate", "Data": {"Location": (the usual), "Available": true/false}}`
+
+### TakeHit renamed to VitalsUpdate
+Self explanatory.
 
 ## Client -> Server
+
+### RegisterPlayer
+RegisterPlayer is sent when the client presses the "Yep, that's me" button on the opening screen.
+
+```{"Action": "RegisterPlayer", "Data": {"Name": "Abc", "Icon": "Xyz"}}```
+
 ### CreateGame
 CreateGame is the message type sent when the player creates a game from the Host Game menu.
+Note that PointLimit is unused when the gamemode is Payload. The value of it should ideally just be 0 or something; don't parse it if the gamemode is Payload.
 ```
 {
   “Action”: “CreateGame”,
@@ -14,8 +70,8 @@ CreateGame is the message type sent when the player creates a game from the Host
     “PointLimit”: 123,
     “TimeLimit”: “1h23m3s”,
     “Mode”: “SingleCapture”/”MultiCapture”/”Payload”,
-    “Boundaries”: [{“X”: 12.3, “Y”: 1.23}, {“X”: 23.4, “Y”: 2.34}],
-    “Host”: {“Name”: “Abc”, “Icon”: “Abc}
+    "CapturePoints": 1
+    “Boundaries”: [{“X”: 12.3, “Y”: 1.23}, {“X”: 23.4, “Y”: 2.34}]
   }
 }
 ```
@@ -23,12 +79,11 @@ CreateGame is the message type sent when the player creates a game from the Host
 ***
 
 ### ShowGames
-ShowGames is the message type sent to request the Join Game page (aka the lobby). At this time, the player's name and icon are also sent to the server.
+ShowGames is the message type sent to request the Join Game page (aka the lobby). ~~At this time, the player's name and icon are also sent to the server.~~ Player data is no longer sent here.
 
 ```
 {
-  "Action": "ShowGames",
-  "Data": {"Name": "Abc", "Icon": "Abc"}
+  "Action": "ShowGames"
 }
 ```
 ***
@@ -49,9 +104,10 @@ The message type sent to join a game.
 ```
 {
   “Action”: “JoinGame”,
-  “Data”: {“GameID”: “Abc”}
+  “Data”: {“GameID”: “Abc”, "Password": "Abc"}
 }
 ```
+Yes we're doing plaintext passwords apparently. I feel like a god damn sinner.
 
 ***
 ### StartGame
@@ -81,6 +137,11 @@ Sent by the player upon executing an attack.
   }
 }
 ```
+
+### LeaveGame
+Sent by the client when the client leaves a game.
+
+`{"Action": "LeaveGame"}`
 
 ## Server -> Client
 ### PlayerListUpdate
@@ -139,8 +200,14 @@ Sent as a response to JoinGame if the game is full or has started.
 ```
 
 ***
+### LeaveGame
+Sent to the player if the host leaves a game, indicating that the player should also leave.
+
+`{"Type": "LeaveGame"}`
+
+***
 ### GameStartInfo
-Sent to each player once a game has "started" (as in, all players are present but the timer is not ticking down yet; note that it contains actual "game start" time as well as duration, to sync player clocks across devices)
+Sent to each player once a game has "started" (as in, all players are present but the timer is not ticking down yet; note that it contains actual "game start" time as well as duration, to sync player clocks across devices).
 ```
 {
   “Type”: “GameStartInfo”,
@@ -148,7 +215,8 @@ Sent to each player once a game has "started" (as in, all players are present bu
     “PlayerList”: [{“Name”: “Abc”, “Team”: “Red”/”Blue”}, {“Name”: “Abc”, “Team”: “Red”/”Blue”}],
     “RedBase”: {“Location”: {“X”: 1.23, “Y”: 12.3}, “Radius”: 1.23},
     “BlueBase”: {“Location”: {“X”: 1.23, “Y”: 12.3}, “Radius”: 1.23},
-    “Objectives”: [{“Location”: {“X”: 1.23, “Y”: 12.3}, “Radius”: 1.23}, …],
+    “Objectives”: [{“Location”: {“X”: 1.23, “Y”: 12.3}, “Radius”: 1.23, "ID": 1}, …],
+    "Pickups": {"Location": {"X": 1.23, "Y": 12.3}, "Type": "Health"/"Armor"/"WeaponName", "Amount": 123}
     “StartTime”: "2017-02-14 17:24:26"
   }
 }
@@ -166,6 +234,7 @@ Sent to all players every tick to update game state.
     "Objectives": [
       {
         "Location": {“X”: 1.23, “Y”: 12.3}
+        "ID": 1,
         "Occupying": [“Abc”, “Def”],
         "BelongsTo": “Red”/”Blue”/”Neutral”,
         "Progress": 75  //Ticks upwards when occupied by opposite team, flips BelongsTo when it’s 100
@@ -186,7 +255,19 @@ Sent to a particular player to update their status.
 ```
 
 ***
-### TakeHit
-Can be considered a special case of StatusUpdate. Is sent when the player takes damage. If the hit is fatal, the respawn StatusUpdate message is sent instead.
+### VitalsUpdate
+Sent when the player takes damage or heals self. If the hit is fatal, the respawn StatusUpdate message is sent instead.
 
-`{“Type”: “TakeHit”, “Data”: {“Health”: 123, “Armor”: 123}}`
+`{“Type”: “VitalsUpdate”, “Data”: {“Health”: 123, “Armor”: 123}}`
+
+***
+### AcquireWeapon
+Sent when the player gets a weapon pickup.
+
+`{"Type": "AcquireWeapon", "Data": "WeaponName"}`
+
+***
+### PickupUpdate
+Sent when a pickup changes status.
+
+`{"Type": "PickupUpdate", "Data": {"Location": (the usual), "Available": true/false}}`
