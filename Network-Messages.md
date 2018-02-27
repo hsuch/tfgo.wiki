@@ -13,7 +13,7 @@ Sent after player chooses name/icon on opening screen and presses the "Yep, that
 
 ### CreateGame modified
 "Host" removed.
-Added "CapturePoints": [Number] for MultiCapture implementation.
+Added "NumCP": [Number] for MultiCapture implementation.
 If game type is "Payload", don't show PointLimit to players; it's an unneeded field for that gamemode.
 
 ### JoinGame modified
@@ -73,7 +73,7 @@ Note that PointLimit is unused when the gamemode is Payload. The value of it sho
     “PointLimit”: 123,
     “TimeLimit”: “1h23m3s”,
     “Mode”: “SingleCapture”/”MultiCapture”/”Payload”,
-    "CapturePoints": 1
+    "NumCP": 1
     “Boundaries”: [{“X”: 12.3, “Y”: 1.23}, {“X”: 23.4, “Y”: 2.34}]
   }
 }
