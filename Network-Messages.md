@@ -19,6 +19,9 @@ If game type is "Payload", don't show PointLimit to players; it's an unneeded fi
 ### JoinGame modified
 Added "Password" field.
 
+### JoinGameError modified
+If the user enters an incorrect password, a JoinGameError will be sent with data "WrongPassword".
+
 ### LeaveGame (Client -> Server) added
 Sent to the server when the user leaves a game.
 
@@ -191,11 +194,11 @@ Sent as a response to ShowGameInfo; contains the data for a certain game's detai
 
 ***
 ### JoinGameError
-Sent as a response to JoinGame if the game is full or has started.
+Sent as a response to JoinGame if the game is full or has started, or if the user entered the wrong password.
 ```
 {
   “Type”: “JoinGameError”,
-  “Data”: “GameFull”/”GameStarted”
+  “Data”: “GameFull”/”GameStarted/WrongPassword”
 }
 ```
 
